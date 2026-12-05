@@ -114,7 +114,7 @@ Maven Local 配給のライブラリとして引く）。
   GitHub Packages 非対応）。条件と運用・落とし穴は `docs/github-packages.md`
 - **GitHub Packages は公開パッケージでも匿名で引けない**（匿名読み取りは Container registry だけ）。
   つまりこの配給は「自分の機械を結ぶ」もので、**見知らぬ他人に 1 手で引かせる配給ではない**。
-  その日が来たら Maven Central に**追加**する（B → C は安いが C → B は秘密を配る方向）
+  その日が来たら Maven Central に**追加**する（GitHub Packages → Central は安いが逆向きは秘密を配る方向）
 - **Maven レジストリは repository-scoped 限定**。送り先が `OWNER/REPOSITORY` 形なのはそれで、
   **リポジトリの移設・改名で配給 URL が壊れる**。KMP の 3 publication は `pom.url` で
   1 リポジトリにまとめている（外すと `wasm-dom-wasm-js` の klib が別の場所へ飛ぶ）

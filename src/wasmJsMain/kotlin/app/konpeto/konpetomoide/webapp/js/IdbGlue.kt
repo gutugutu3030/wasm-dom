@@ -11,7 +11,7 @@ import kotlin.js.JsAny
  * IndexedDB を wasm から叩く宣言（K1-3・`JsGlue.kt` の wasm↔JS 宣言の続き）。
  *
  * **`kotlinx-browser` 0.5.0 は IndexedDB を 1 個も宣言していない**（klib を確認: `package_org.w3c.dom.idb`
- * が無い）。なので必要な形だけをここに書く。置き場所は `js` にまとめる（散らすと W3 と同じ轍）。
+ * が無い）。なので必要な形だけをここに書く。置き場所は `js` にまとめる（散らすと W3C 仕様単位の宣言と同じ轍を踏む）。
  *
  * ## Kotlin 2.4.21 / wasmJs で測った制約（2026-11-21）
  *
@@ -34,7 +34,7 @@ import kotlin.js.JsAny
  * - **同じ JS オブジェクトを別の型で読みたい**（`IDBRequest` → 行を読む口）ときは
  *   [IdbRowResult] のように**もう 1 個宣言して `unsafeCast` する**。`kotlinx-browser` 側の型
  *   （`RenderingContext` など）は `JsAny` を継いでいないので**そこから言い直すことはできない**
- *   （呼び出し元を宣言し直す手は `DomGlue.kt`）
+ *   （このライブラリ自身が言い直す手は `DomGlue.kt`）
  */
 
 /** `window.indexedDB`（`kotlinx-browser` は未宣言）。 */
@@ -66,7 +66,7 @@ external interface IdbOpenRequest : JsAny {
     /** 失敗（`VersionError` など）で呼ばれる。*/
     var onerror: ((JsAny) -> Unit)?
 
-    /** 開けなかったタブがいて待たされているとき呼ばれる。*/
+    /** 古い version を開いたままのタブに邪魔されて待たされるとき呼ばれる。*/
     var onblocked: ((JsAny) -> Unit)?
 
     /** 作成・更新の必要なときに呼ばれる。*/
@@ -108,7 +108,7 @@ external interface IdbDatabase : JsAny {
      * ストアを作る（`onupgradeneeded` の中でだけ呼べる）。
      *
      * @param name ストア名
-     * @return 作ったストア（**使わずに捨てる**。後から取る必要が無い）
+     * @return 作ったストア（**使わずにそのまま捨てる**。後から取る必要が無い）
      */
     fun createObjectStore(name: String): JsAny?
 
@@ -296,7 +296,7 @@ external interface JsonBridge : JsAny {
      * JSON 文字列を JS の値に直す（**オブジェクトを作る唯一の口**）。
      *
      * @param text JSON 文字列
-     * @return 直した値。壊れた文字列は例外になるので呼び出し元で `runCatching`
+     * @return 直した値。壊れた文字列は例外になる（`jsJsonParse` が `runCatching` で包む）
      */
     fun parse(text: String): JsAny?
 }
@@ -334,7 +334,7 @@ fun idbFactory(): IdbFactory? =
  * リクエストの完了を待って結果を返す。
  *
  * **失敗は `null` に丸める**。IDB が開けない・書けない環境で
- * 画面に通信エラーを出さないための約束で、ここが例外を投げると「保存が失敗したアプリ」になる
+ * 画面に通信エラーを出さないための約束で、ここが例外を投げると失敗が画面に「保存失敗」として出ることになる
  *
  * @receiver 待つリクエスト
  * @return 結果。失敗・結果無しは `null`

@@ -52,7 +52,7 @@ Release を **Publish** した瞬間に `.github/workflows/publish.yml` が走�
 
 ## 読む側の設定
 
-### 1. 認証情報を Keychain に入れる（平文を磁盘に作らない）
+### 1. 認証情報を Keychain に入れる（平文をディスクに作らない）
 
 ```bash
 # 1 回だけ。値はプロンプトで入力させ、画面にも履歴にも残さない
@@ -62,7 +62,7 @@ security add-generic-password -a <自分の GitHub 名> -s github-packages-wasm-
 export GPR_TOKEN="$(security find-generic-password -a <自分の GitHub 名> -s github-packages-wasm-dom-read -w)"
 ```
 
-`~/.gradle/gradle.properties` に書くと**平文で常時磁盘に寝る**。Keychain → 環境変数にすると
+`~/.gradle/gradle.properties` に書くと**平文で常時ディスクに寝る**。Keychain → 環境変数にすると
 その経路が消える（プロセスから読めるのは同じなので、漏洩面は「常時平文」→「実行中のみ」に減る）
 
 ### 2. ビルド定義に足す（読む側リポジトリの `settings.gradle.kts`）
@@ -101,7 +101,7 @@ dependencyResolutionManagement {
 | 種類 | **personal access token (classic)** のみ。GitHub Packages は fine-grained PAT 非対応 |
 | scope | **`read:packages` だけ**（public リポジトリならこれで通る） |
 | 期限 | **30 日**（長くても 90 日）。作り直しは 20 秒 |
-| 名前 | 機械を入れる（`wasm-dom-read-mbp` / `wasm-dom-read-stand`）。破棄したとき「どれが漏れたか」が分かる |
+| 名前 | 機械名を入れる（`wasm-dom-read-mbp` / `wasm-dom-read-stand`）。破棄したとき「どれが漏れたか」が分かる |
 | 更新 | 期限が来る前に作り直す → Keychain の 1 エントリを差し替え → `./gradlew --stop` |
 
 ### 期限切れの朝の手順（これを固めておかないと無期限に逃げる）
@@ -122,16 +122,16 @@ dependencyResolutionManagement {
 - **401 はビルドをハードに落とす。** Gradle は認証に失敗したリポジトリを素通りしないので、
   `build` も `--write-locks` も止まる。Maven Central にある依存まで全部解決不能に見える
 - **STRICT ロックでも認証は要る。** ロックファイルにリポジトリ URL は載らないが、
-  解決は実際にその URL へ行く。クローン直後の環境は凭证が無いと落ちる
+  解決は実際にその URL へ行く。クローン直後の環境は認証情報が無いと落ちる
 - **公開パッケージでも認証必須。** ここを「公開したのに引けない」と誤解しやすい
 - **Maven レジストリは repository-scoped 限定。** 送り先が `OWNER/REPOSITORY` 形なのはそれで、
   **リポジトリを移設・改名すると配給 URL が壊れる**。リポジトリ自体は移さないと決めていても、
   **アカウントの改名 / 削除**をすると `gutugutu3030/wasm-dom` という URL が他人に取られうる
-  （GitHub の tombstone は人気リポジトリ基準なので個人ライブラリは保護されない側）。
+  （GitHub の tombstone は人気リポジトリ基準なので個人ライブラリは保護されない）。
   対策は「アカウントを改名しない」+ 下の検証
 - **リモート publish タスクは設定キャッシュ非対応。** Gradle が `PublishToMavenRepository` を
   「Explicit credentials are unsupported with the Configuration Cache」で CC から外すので、
-  **そのビルドだけ設定キャッシュが降りる**（`BUILD SUCCESSFUL` になる。失敗ではない）。
+  **そのビルドだけ設定キャッシュなしで走る**（`BUILD SUCCESSFUL` になる。失敗ではない）。
   1 リリース 1 回の CI でしか起きない
 - **KMP の 3 publication は `pom.url` で 1 リポジトリにまとめている**（`build.gradle.kts`）。
   外すと `wasm-dom-jvm` / `wasm-dom-wasm-js` が同名のリポジトリに飛んで klib が解決できない
@@ -147,7 +147,7 @@ dependencyResolutionManagement {
 ```
 
 `gradle/verification-metadata.xml` を置いた瞬間から Gradle は**全依存を毎回**検査する。
-トークンが漏れて配布物が差し替えられても、**ビルドが loud に落ちる**。名前を他人に取られた
+トークンが漏れて配布物が差し替えられても、**ビルドが派手なエラーで落ちる**。名前を他人に取られた
 ときも sha256 が一致しない。リポジトリ側の可変性はこの 1 本で潰せる
 
 ---
@@ -158,5 +158,5 @@ dependencyResolutionManagement {
 - **他人に引かせたい** → Maven Central へ**追加**する（同じ `build.gradle.kts` に publication を
   足すだけ・既存の読む側は repo を 1 行差し替えるだけ）。GitHub Packages を止めても壊れない。
   Central は認証ゼロ・不可逆・OSV/Dependabot 等のスキャナが全部効くので、公開配給はそっち
-- **B → C は安いが、C → B は「秘密を配る」方向なので誰も喜ばない**。だから B から始めても
+- **Central を足るのは安いが、GitHub Packagesへ戻す方向は「秘密を配る」なので誰も喜ばない**。だから GitHub Packages から始めても
   ロックインにならない

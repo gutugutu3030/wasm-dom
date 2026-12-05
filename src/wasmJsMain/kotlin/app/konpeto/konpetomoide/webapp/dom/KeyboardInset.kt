@@ -9,7 +9,7 @@ import kotlin.js.JsAny
  * キーボードで**シート最下部の操作行が押せなくなる**回避（残作業 10・2026-11-23 実測）。
  *
  * 実測（iOS シミュレータ・`iosApp/UITests/ShellUITests.swift`）:
- * - iOS はソフトキーボードを出すと**レイアウトビューポートそのものを買う**（`innerHeight` 874 → 589）
+ * - iOS はソフトキーボードを出すと**レイアウトビューポートそのものが縮む**（`innerHeight` 874 → 589）
  * - その**さらに上を入力支援バー（`^` `v` `✓`）が覆う**（589 のうち **481..538**）
  * - `position: fixed` のシートは縮んだ viewport に追従するが、**操作行 `.sheet-actions`
  *   （486..531）が支援バーの下に沈んで `キャンセル` / `作成` が押せなかった**
@@ -34,7 +34,7 @@ private const val KEYBOARD_INSET = "--keyboard-inset"
 private const val KEYBOARD_SHIFT = "--keyboard-shift"
 
 /**
- * キーボードで塞がる分を `--keyboard-inset` として `document.body` に載け続ける（**起動時に 1 回**貼る）。
+ * キーボードで塞がる分を `--keyboard-inset` として `document.body` に載せ続ける（**起動時に 1 回**貼る）。
  *
  * `visualViewport` の `resize` / `scroll` ごとに書き換える。**キーボードが畳まれている間は 0**
  * なので、デスクトップのブラウザと iOS の通常時は**見え方が変わらない**。`visualViewport` の無い

@@ -2,7 +2,7 @@
 
 Kotlin/Wasm で**実 DOM とブラウザ API を触るための土台**。デジタルアルバムアプリ
 [Konpetomoide](https://github.com/gutugutu3030/Konpetomoide) の `:wasm-dom` モジュールを、2026-11-26 に
-単体リポジトリへ出し、**アプリには Maven Local 配給のライブラリ**として引いてもらっています。
+単体リポジトリへ出し、**アプリには Maven Local 配給のライブラリ**として引いてもらう。
 
 アプリ本体（画面・ドメイン・保存）は一切知りません。入っているのは**シグナル / 画面イベントから
 `suspend` を始める口 / 実 DOM の操作 / ブラウザ API の橋**の 4 つだけ。依存は `kotlinx-browser` と
@@ -19,7 +19,7 @@ stdlib のみで、`kotlinx-coroutines` も `kotlinx-serialization` も入れて
 | [`docs/kb-wasm-bridge.md`](docs/kb-wasm-bridge.md) | **橋の教訓**（`B-n` 番号・append-only）。ここで踏んだ穴はここに書く | `String` は `JsAny` のサブタイプでない / `Promise<void>` の `undefined` |
 
 package 名に `konpetomoide` が残っているのは、アプリから切り出すときに **import を動かさない**と
-決めた名残です（差し替えの差分を 1 行に絞るため）。
+決めた名残だ（差し替えの差分を 1 行に絞るため）。
 
 ## 入っていないもの
 
@@ -47,7 +47,7 @@ dispose()                       // 画面を離れるとき（DOM リスナの�
 
 `launch { … }` はクリックなどの画面イベントから `suspend` を始める口（dispatcher も job も
 無い版）。ブラウザの口を 1 手ずつ測りたいときは、`js/` の橋の関数を直接呼ぶ
-（`blobFromBytes` / `readAsDataUrl` など ―― **呼び出し側の実測画面がこれを 1 手ずつ呼んでいます**）。
+（`blobFromBytes` / `readAsDataUrl` など ―― **呼び出し側の実測画面がこれを 1 手ずつ呼ぶ**）。
 
 ## 読み方（ビルド）
 
@@ -87,7 +87,7 @@ Gradle Module Metadata（`.module`）も出る ―― **klib はそちらでし�
 ./gradlew publishToMavenLocal     # 読み手は ~/.m2 を見直すだけ（同じ版本ならロック不変）
 ```
 
-**版本を上げた日は両方**を触ります（こちらの `gradle.properties` の `version` ＝ アプリ側の
+**版本を上げた日は両方**を触る（こちらの `gradle.properties` の `version` ＝ アプリ側の
 版本カタログとロック。アプリ側で `./gradlew build --write-locks`）。初めての publish は
 `./gradlew publishToMavenLocal --write-locks` が要る（POM 書き換えが解決しに行く classpath が
 ロックに無い・`agents.md`「配給」）。
@@ -119,7 +119,7 @@ dependencyResolutionManagement {
 ```
 
 **GitHub Packages は公開パッケージでも匿名で引けない**ので、読む側にも
-`read:packages` だけの **classic PAT**（fine-grained は非対応）が要ります。この配給は
+`read:packages` だけの **classic PAT**（fine-grained は非対応）が要る。この配給は
 「自分の機械を結ぶ」もの。**他人に 1 手で引かせる配給ではない** ――
 条件・トークン運用・落とし穴は
 **[`docs/github-packages.md`](docs/github-packages.md)** に書いてある。
@@ -136,18 +136,18 @@ dependencyResolutionManagement {
 ```
 
 必要なものは **JDK だけ**（`./gradlew` が Gradle 9.8.1 を落とす）。**toolchain は固定していない**
-ので、Gradle を起動した JDK でそのまま走ります（生成するバイトコードは JVM 17 目標。
+ので、Gradle を起動した JDK でそのまま走る（生成するバイトコードは JVM 17 目標。
 GitHub ランナー既定の Java 17 でも手元の Java 27 でも同じ緑）。
 
-**CI があります**（`.github/workflows/ci.yml` = `build` + `audit` + `publishToMavenLocal`、
+**CI がある**（`.github/workflows/ci.yml` = `build` + `audit` + `publishToMavenLocal`、
 `.github/workflows/publish.yml` = Release の Publish を合図に GitHub Packages へ配る）。
-アプリ側リポジトリには CI が無いので、**機械が走る依存監査はここが唯一**です（アプリ側の
+アプリ側リポジトリには CI が無いので、**機械が走る依存監査はここが唯一**だ（アプリ側の
 `./gradlew audit` はアプリのロックだけを洗う分工 ―― ここは `--recursive` で自分のロックを洗う）。
 
 ## 橋の緑は目視で見る
 
 wasm のテストは Karma + Chrome が要り、開発環境にヘッドレス Chrome が無いので `wasmJs` のテストは
-明示的に止めてあります。`js/` の橋は**呼び出し側の実測画面**で 1 行ずつ測る
+明示的に止めてある。`js/` の橋は**呼び出し側の実測画面**で 1 行ずつ測る
 （`reactive/` だけ `jvmTest` が緑）。
 
 ## 触る前に知っておくこと
@@ -189,5 +189,4 @@ Publish を合図に `publish.yml` が GitHub Packages へ配り、同じマシ�
 - **[`docs/github-packages.md`](docs/github-packages.md)** — GitHub Packages 配給の運用。トークンの
   条件と期限、期限切れの朝の手順、401 と repository-scoped の落とし穴
 - **[Konpetomoide](https://github.com/gutugutu3030/Konpetomoide)** — この土台をライブラリとして引いて
-  いるアプリ本体。**アプリ側の教訓と判断記録はそこの `doc/`**（このリポジトリから直接向こうの
-  文書番号は引かない＝疎結合）
+  いるアプリ本体。**アプリ側の教訓と判断記録はそこの `doc/`**（このリポジトリはアプリ側の文書番号を引かない＝疎結合）

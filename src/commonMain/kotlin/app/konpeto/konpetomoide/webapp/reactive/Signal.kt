@@ -12,7 +12,7 @@ package app.konpeto.konpetomoide.webapp.reactive
  * ## 入れていないもの（要るものだけ足す）
  *
  * - `batch`（1 フレームにまとめて流す）: 代わりに**代入 1 回（1 流れ）で同じ反応は 1 回しか走らない**
- *   （[flush]）。画面の多重実行は編集画面で指の挙動に出るので、ここで止める
+ *   （[flush]）。画面の多重実行は編集画面で指 1 本に反応が 2 回出る形で出るので、ここで止める
  * - マイクロタスクへの予約: **同期的に走る**方が DOM の見えと合って楽
  * - 例外の扱い: 反応の中で出た例外を画面に出すのは呼び出し側の責務
  *
@@ -85,7 +85,7 @@ fun <T> signalOf(initial: T): MutableSignal<T> =
  *
  * **作った派生は依存を購読し続ける**ので、画面で使うなら [DerivedSignal.dispose] を後始末に登録する
  * （`effectOf` の戻り値と同じ作法。現状の呼び出しはテストのみ）。画面の外で作り続けると
- * 冊を渡るたびに派生が積まる
+ * 画面を渡るたびに派生が積もる
  *
  * @param T 値の型
  * @param compute 式。中で読んだシグナルが依存になる
@@ -123,7 +123,7 @@ class EffectScope internal constructor() {
         cleanups.add(block)
     }
 
-    /** 登録された後始末を走らせて、列表を空にする（同じ後始末を 2 回走らせない）。 */
+    /** 登録された後始末を走らせて、リストを空にする（同じ後始末を 2 回走らせない）。 */
     internal fun runCleanups() {
         val pending = cleanups.toList()
         cleanups.clear()
@@ -246,7 +246,7 @@ internal abstract class Reaction {
         }
     }
 
-    /** 依存を全部外す（走り直しの前・破棄とき）。 */
+    /** 依存を全部外す（走り直しの前・破棄するとき）。 */
     fun dropDependencies() {
         dependencies.forEach { it.removeObserver(this) }
         dependencies.clear()

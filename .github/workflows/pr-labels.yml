@@ -19,7 +19,7 @@ jobs:
     name: semver ラベルを自動付与
     runs-on: ubuntu-slim
     timeout-minutes: 5
-    # ジョブ単位の permissions は workflow レベルを「置き換え」る（加算ではない）。
+    # ジョブ単位の permissions は workflow レベルを置き換える（加算ではない）。
     # 未指定のスコープは none になるため、pull-requests: write だけ書くと contents が消え、
     # release-drafter が既定ブランチの .github/release-drafter.yml を読めずに
     # 「Resource not accessible by integration」で落ちる。contents: read を必ず併記する。

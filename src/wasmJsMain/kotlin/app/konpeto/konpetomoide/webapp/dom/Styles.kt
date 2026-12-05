@@ -18,7 +18,7 @@ import org.w3c.dom.HTMLElement
  * ここが持つのは書式だけで、用紙の計算は検証しない。
  *
  * @receiver 出す数値
- * @return 接頭の小文字表記
+ * @return 数値の文字列（整数は `.0` 無し）
  */
 fun Double.toCssNumber(): String =
     when {

@@ -19,7 +19,7 @@ import kotlin.js.JsAny
  * 使う側が扱うのは **`ByteArray`**（zip のバイト列）、手元の実体は IndexedDB の **`Blob`**。
  * **この 1 段が wasm に無い** ―― `kotlinx-browser` 0.5.0 は `Blob.arrayBuffer()` / `Blob.text()` /
  * `File.arrayBuffer()` を 1 個も宣言していない（sources jar 実測）。通れるのは `FileReader` と `fetch` と
- * `Base64` と、**外部クラスのコンストラクタが呼べるか**（未実測）だけ。
+ * `Base64` だけ。**外部クラスのコンストラクタが呼べるか**は未実測
  *
  * ## 読み（[readBlobBytes]）
  *
@@ -77,7 +77,7 @@ private external interface MaybeFetch : JsAny {
  * `File` / `Blob` を `ByteArray` で読む（**`File` は `Blob` のサブクラス**なので読み方は同じ）。
  *
  * @param blob 読む実体
- * @return 中身。**読めなかった・失敗した実は空列**（呼び出し側が「読めなかった」で断る）
+ * @return 中身。**読めなかった・失敗した場合は空の列**（呼び出し側が「読めなかった」で断る）
  */
 @OptIn(ExperimentalEncodingApi::class)
 suspend fun readBlobBytes(blob: Blob): ByteArray {
@@ -111,7 +111,7 @@ fun blobByteSize(blob: Blob): Long =
  *
  * @param bytes 載せるバイト列
  * @param mimeType 実体の mime（[ZIP_MIME] 等）
- * @return 実体。どちらの手も落ちた実は `null`
+ * @return 実体。どちらの手も落ちた場合は `null`
  */
 suspend fun blobFromBytes(
     bytes: ByteArray,
@@ -124,14 +124,14 @@ suspend fun blobFromBytes(
  *
  * `Blob` のコンストラクタは part 配列を受け取る（[blobFromTypedArray] が 1 part でやっていること
  * そのもの）。断片で出せる書き出しなら、ここで繋がないと **ピークが出力 1 個ぶん減る**
- * （120 MB 書き出しで 120 MB）
+ * （120 MB 書き出しでピークが 120 MB のまま）
  *
  * **型付き配列の手が落ちたときだけ 1 本に繋いで** [blobFromBytes] に落とす ―― data URL の手は
  * 1 本でしか渡せないのでピークは元に戻るが、**出せないよりマシ**
  *
  * @param parts 先頭から順に並べれば 1 本になる断片
  * @param mimeType 実体の mime
- * @return 実体。どちらの手も落ちた実は `null`
+ * @return 実体。どちらの手も落ちた場合は `null`
  */
 @OptIn(ExperimentalUnsignedTypes::class)
 suspend fun blobFromParts(
@@ -207,7 +207,7 @@ fun blobFromTypedArray(
  *
  * @param bytes 載せるバイト列
  * @param mimeType 実体の mime
- * @return 実体。`fetch` が落ちた実は `null`
+ * @return 実体。`fetch` が落ちた場合は `null`
  */
 @OptIn(ExperimentalEncodingApi::class)
 suspend fun blobFromDataUrl(

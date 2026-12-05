@@ -5,7 +5,7 @@
 # JDK はランナー既定でよい。ubuntu ランナーの既定 Java（17）でも手元の Java 27 でも同じ緑になる。
 #
 # private リポジトリの無料枠はブランチ保護が使えないので、これは「赤を見せる」チェックどまり。
-# 合并を止めるのが必要になったら branch protection で `build` を必須にする
+# マージを止めるのが必要になったら branch protection で `build` を必須にする
 name: CI
 
 on:

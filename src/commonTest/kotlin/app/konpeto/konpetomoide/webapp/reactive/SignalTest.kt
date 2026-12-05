@@ -233,7 +233,7 @@ class SignalTest {
         val source = signalOf(1)
         var last: ReadSignal<Int> = source
         repeat(30) {
-            // **前の link をローカルに写してから**繋ぐ（`last` をそのまま式に読むと
+            // **前の派生をローカルに写してから**繋ぐ（`last` をそのまま式に読むと
             // 走り直したときに自分自身を読んでしまう）
             val previous = last
             last = derivedOf { previous.value + 1 }

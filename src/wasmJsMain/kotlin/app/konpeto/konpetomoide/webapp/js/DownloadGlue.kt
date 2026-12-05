@@ -11,8 +11,8 @@ import kotlin.js.JsAny
  *
  * ブラウザで実測済みの 5 手:
  * `createObjectURL` → `a[download]` → append → `click()` → 即 `remove()` → **10 秒後に revoke**。
- * 宣言は kotlinx-browser に揃っているが、**手順を書く場所が無い**と画面ごとに 5 手が duplicated になる
- * （書き出し経路が複数増えても 1 本で足ります）。
+ * 宣言は kotlinx-browser に揃っているが、**手順を書く場所が無い**と画面ごとに 5 手が重複する
+ * （書き出し経路が複数増えてもこの 1 場で足す）。
  *
  * **revoke のタイマは画面の後始末で消さない**: 消すと URL が永遠に残る（リークのほうが悪い）。
  * 10 秒後に自分が消すだけの自己完結したタイマなので、置いておく
@@ -28,7 +28,7 @@ private const val REVOKE_DELAY_MS = 10_000
  * `a.href` を踏めば開けるので、**false でも書き出し自体は試みる**（開いたファイルを「ファイルに保存」
  * する導線になる）
  *
- * @return `download` 属性が付きそうか
+ * @return `download` 属性が在るか
  */
 fun supportsDownload(): Boolean {
     val probe = runCatching { document.createElement("a").unsafeCast<MaybeDownload>() }.getOrNull() ?: return false
