@@ -116,7 +116,7 @@ fun canShareFiles(files: JsArray<JsAny?>): Boolean {
  * ファイルを共有シートに出す（**複数枚を 1 回で出せる唯一のまともな口**・iOS の「画像を保存」はここ）。
  *
  * @param files 共有するファイル
- * @param title 共有シートに出す題（冊名）
+ * @param title 共有シートに出す題
  * @return 共有した枚数。**ユーザーがシートを閉じただけ（`AbortError`）は 0**
  *   （失敗ではない・`docs/kb-wasm-bridge.md` §B-2）
  * @throws ShareException 共有が失敗した（`NotAllowedError` 等）

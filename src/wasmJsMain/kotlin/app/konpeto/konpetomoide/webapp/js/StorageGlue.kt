@@ -30,7 +30,7 @@ external interface StorageManager : JsAny {
     /**
      * 永続モードが**許可済みか**を引く。
      *
-     * @return `Promise<Boolean>`。無いブラウザでは呼ぶと `TypeError`（呼び出し側で `null` に倒す）
+     * @return `Promise<Boolean>`。無いブラウザでは呼ぶと `TypeError`（`storagePersisted` の `runCatching` が `null` に倒す）
      */
     fun persisted(): BooleanPromise?
 

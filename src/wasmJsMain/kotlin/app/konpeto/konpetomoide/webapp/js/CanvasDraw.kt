@@ -7,7 +7,7 @@ import kotlin.js.JsAny
  *
  * `js/DomGlue.kt` の `Canvas2d` は縮小版生成に必要な 4 個（`fillStyle` / `fillRect` /
  * `drawImage` / `getImageData`）だけ持っていた。**印刷解像度で面を描く**用途はこれに加えて
- * **19 個**必要。`kotlinx-browser` 0.5.0 は `CanvasRenderingContext2D` を
+ * **19 個**これに加えて必要。`kotlinx-browser` 0.5.0 は `CanvasRenderingContext2D` を
  * 持っていないので、`unsafeCast` で言い直す（`DomGlue.kt` の `Canvas2dProvider` と同じ手）。
  *
  * 1 個の interface に集めているのは、**描画中に読む型を 2 個に割ると「どっちが今の状態か」が
@@ -41,7 +41,7 @@ external interface Canvas2dDraw : JsAny {
     /** 垂直揃え（`"middle"` 等）。 */
     var textBaseline: String
 
-    /** 今の状態（色・变换）を積む。 */
+    /** 今の状態（色・変換）を積む。 */
     fun save()
 
     /** 積んだ状態に戻す。 */

@@ -12,7 +12,7 @@ import kotlin.js.JsArray
  *
  * `kotlinx-browser` 0.5.0 は `Clipboard.read()` を **`Promise<DataTransfer>` と宣言している**が、
  * 実物は `Promise<ClipboardItem[]>`（型が違う）。`ClipboardItem` は未宣言。なので
- * **呼び出し元側を言い直す**（`DomGlue.kt` の `Canvas2dProvider` と同じ手）。
+ * **このライブラリ自身が宣言を見方ごと言い直す**（`DomGlue.kt` の `Canvas2dProvider` と同じ手）。
  *
  * 非安全文脈（LAN `http://192.168.x.x`）では `navigator.clipboard` **自体が `undefined`** なので、
  * 実在は `JsAny?` で宣言して `null` として落ちるのを見る（`js/JsGlue.kt` の実測）。
@@ -47,7 +47,7 @@ external interface ClipboardReader : JsAny {
 
 /** `ClipboardItem`（`kotlinx-browser` は未宣言）。 */
 external interface ClipboardItemLike : JsAny {
-    /** この項目が持てる MIME 型の列（JS の配列。[clipboardTypesJson] で生 JSON にまとめて割る）。 */
+    /** この項目が持つ MIME 型の列（JS の配列。[clipboardTypesJson] が生 JSON の 1 本にまとめる）。 */
     val types: JsArray<JsAny?>?
 
     /**
@@ -121,7 +121,7 @@ suspend fun clipboardBlob(
         ?.let { value -> runCatching { value.unsafeCast<Blob>() }.getOrNull() }
 }
 
-/** `Blob` を、**文字列として読める**口（kotlinx-browser は `org.w3c.files.Blob` に `text()` を無い）。 */
+/** `Blob` を、**文字列として読める**口（kotlinx-browser は `org.w3c.files.Blob` に `text()` の宣言が無い）。 */
 external interface BlobTextReader : JsAny {
     /**
      * 実体を文字列で読む。

@@ -167,7 +167,7 @@ fun coalescedFirstClientX(event: JsAny): Int? =
  * JS 実装が読んでいた同じ口を Kotlin 側に置く
  *
  * @param event `pointermove` の `PointerEvent`
- * @return client 座標の点列（時系列順）。**非対応・空・例外は空列表**（呼び出し側がイベント本体 1 点に代用する）
+ * @return client 座標の点列（時系列順）。**非対応・空・例外は空のリスト**（呼び出し側がイベント本体 1 点に代用する）
  */
 fun coalescedClientPoints(event: Event): List<Pair<Double, Double>> =
     runCatching {

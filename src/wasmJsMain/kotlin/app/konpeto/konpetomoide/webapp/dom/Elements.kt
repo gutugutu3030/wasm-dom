@@ -20,8 +20,8 @@ import kotlin.js.JsAny
  * 描画ランタイム（極小シグナル）は `reactive/Signal.kt`（K2-1）。**ここでは作った要素を返すだけ**にして、
  * 再描画はランタイムに持たせる（ここに状態を持つと、画面ごとに作り直せなくなる）。
  *
- * **Kotlin/Wasm では `as` でなく `unsafeCast` を使う**（実測）。`as` は JS 側の RTTI 判定に
- * なって落ちる可能性があるが、`document.createElement` の返りは作られたタグが確定なので
+ * **Kotlin/Wasm では `as` でなく `unsafeCast` を使う**（実測）。`as` は JS 側の RTTI 判定で
+ * 失敗し得るが、`document.createElement` の返りは作られたタグが確定なので
  * 型の言い直しで足りる。
  */
 
@@ -39,7 +39,7 @@ fun elementById(id: String): HTMLElement =
 /**
  * セレクタに当たった要素を **Kotlin の列**で集める（`NodeList` を回す唯一の口）。
  *
- * `querySelectorAll` の返り値は `NodeList` で、`item(index)` を 1 個ずつ引すもの。for 文で回せず、
+ * `querySelectorAll` の返り値は `NodeList` で、`item(index)` を 1 個ずつ取り出すもの。for 文で回せず、
  * `Element` への言い直しも 1 個ずつ必要なので、ここで列に写してしまう（K2-7 の印刷エリア掃除が最初の使い手）。
  * **`document` に掛けるのは body 直下の要素を探すとき**（`@media print` の子セレクタは body の直子しか
  * 見ない・`print/PrintPages.kt`）
@@ -91,7 +91,7 @@ fun HTMLElement.appendTextArea(className: String = "", rows: Int = 6): HTMLTextA
 }
 
 /**
- * 子に `button` を足す。ラベルは `agents.md` の UI 規則どおり**押下後に起きることを動詞で**書く。
+ * 子に `button` を足す。ラベルは**押下後に起きることを動詞で**書く（UI 規則は呼び出し側の仕事）。
  *
  * @param label ボタンに出る文字
  * @param className 付けたいクラス名（無ければ空）
@@ -302,8 +302,8 @@ fun HTMLElement.appendSubheading(className: String = ""): HTMLElement =
     createElement("h2", className)
 
 /**
- * 子に `input` を足す。**`value` はブラウザが覚えている現在値でもあり、読むのもここ**
- * （`event.currentTarget` を `HTMLInputElement` に言い直して `.value`）。
+ * 子に `input` を足す。**`value` はブラウザが覚えている現在値**
+ * （読みは `event.currentTarget` を `HTMLInputElement` に言い直して `.value`）。
  *
  * `checked` と `disabled` は代入で扱う（`HTMLInputElement` のプロパティ）。**radio は `checked` を
  * 後から付け替えても group の排他はブラウザがやってくれる**ので、選択状態は Kotlin 側の信号で持つ
@@ -348,7 +348,7 @@ fun HTMLElement.appendNav(className: String = ""): HTMLElement =
  * 子に `section` を足す（**区分の見出し付きの塊**）。
  *
  * `div` でも組めるが、`section` にすると `aria-label` で「この塊は何の設定か」が読み上げられる
- * （区分が縦に並ぶと、見出しを目で追えない人に境目が伝わらない）。`aria-label` で読む。
+ * （区分が縦に並ぶと、見出しを目で追えない人に境目が伝わらない）。
  * 呼び出し側の CSS が `.menu-section + .menu-section` で **2 個目から自動で区切り線**を
  * 出せる形にしてある（区分の目印にクラスを増やさないため）
  *

@@ -7,7 +7,7 @@ external 宣言・`unsafeCast`・待ち（Promise）・皿・版本。
   ここにアプリの型名や画面名は出さない
 - **相互参照しない**（疎結合）。アプリ側の判断番号（`D-*`）や教訓ファイルの節番号も引かない。
   必要なら「呼び出し側がそうしている」まで書く
-- 実測で分かったことは**日付と数値つき**で書く。再測の口はアプリ側にありますが、ここには
+- 実測で分かったことは**日付と数値つき**で書く。再測の口はアプリ側で、ここには
   結果だけ写す（土台は画面を持たない）
 - 番号 `B-n` は**append-only**。移設・追加で振り直さない（アプリ側からこの番号を指すため）
 
@@ -47,7 +47,7 @@ mismatch`）。`kotlinx-browser` の external 宣言の中に `String` が現れ
 `document.querySelectorAll(...)` と `el.querySelectorAll(...)` は**同じ `ParentNode` 宣言**から来る。
 なので Kotlin 側で列に写す拡張は **`ParentNode` に受ける**（`Element` にすると `document` で使えない
 ＝ `Elements.kt` の `querySelectorAllList` が `ParentNode` レシーバなのがこの理由）。
-`NodeList` は `item(index)` で 1 個ずつ引すもの（`asList()` も有るが `List<Node>` なので `Element` へ
+`NodeList` は `item(index)` で 1 個ずつ取り出すもの（`asList()` も有るが `List<Node>` なので `Element` へ
 言い直す）。
 
 ## B-4. `{ once: true }` は options 形なので、boolean 形（`useCapture`）では表現できない
@@ -72,7 +72,7 @@ capture 段の真偽だけ。**options 形の宣言を自分で足すか**（`Do
 `clipboard.read` は元から効いていたので、**「待ちの口が壊れている」は void 解決のときだけ顕在化する** ――
 既存の待ちが通っているからといって `then` の宣言が正しい証拠にはならない。
 
-**切り分け**: 宿主（WebView）の壁なのか実装なのかは、**ブラウザの dev で同じ症状が再現するか**を先看。
+**切り分け**: 宿主（WebView）の壁なのか実装なのかは、**ブラウザの dev で同じ症状が再現するかを先に見る**。
 再現するなら宿主は無関係。
 
 ## B-6. JS の配列・皿は `JSON.parse` で作る（2026-11-22 実測）
@@ -132,7 +132,7 @@ Solid も circular dependency は例外。使い手の最深は数段なので 1
 購読するのをやめる」だけ ―― **dispose 後に下流が反応を作っていたら、その下流が再び購読しに
 行く**ので派生が走り直すことはない。**既定の自動後始末は作らない** ―― 派生は親 reaction を
 持たないので購読の逆引きが要り、`Observers` より大きい改修になる
-（回帰テスト `derivedStopsUpdatingAfterDispose`）。
+（回帰テスト `derivedStopsFollowingAfterDispose`）。
 
 ## B-13. **`public` の関数が `internal` 型を引数に出すとコンパイルが落ちる**
 

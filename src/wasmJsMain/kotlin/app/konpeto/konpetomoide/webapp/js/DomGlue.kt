@@ -8,11 +8,11 @@ import kotlin.coroutines.suspendCoroutine
 import kotlin.js.JsAny
 
 /*
- * `kotlinx-browser` の宣言が**無さ過ぎて読めない**ものを、必要な形だけ言い直す宣言（K1-3）。
+ * `kotlinx-browser` の宣言が**無さ過ぎて使えない**ものを、必要な形だけ言い直す宣言（K1-3）。
  *
  * `unsafeCast` は `JsAny` 同士でしかできない（`js/IdbGlue.kt` の実測）ので、
  * `RenderingContext` のように `JsAny` を継いでいない型は**そこから言い直せない**。
- * そんなときは**呼び出し元側のメソッドを自分の見方で宣言し直す**（JS 側は同じ呼び出しになる）。
+ * そんなときは**このライブラリ自身が、呼び出すメソッドを自分の見方で宣言し直す**（JS 側は同じ呼び出しになる）。
  * `HTMLCanvasElement.getContext("2d")` を `Canvas2d` を返す口として宣言するのがこれで、
  * `IdbGlue` の `IdbRowResult`（同じリクエストの別読み直し）と同じ手
  *
@@ -141,7 +141,7 @@ external interface ImageBitmap : JsAny {
     /** 適用された回転（度）。非対応ブラウザは `null`。 */
     val rotation: Int?
 
-    /** 裏のメモリを解放する（**描き終わったら必ず呼ぶ**。iOS の canvas メモリは厳しい）。 */
+    /** 裏のメモリを解放する（**描き終わったら必ず呼ぶ**。iOS の canvas メモリの制限が厳しい）。 */
     fun close()
 }
 
