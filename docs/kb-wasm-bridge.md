@@ -143,6 +143,24 @@ Solid も circular dependency は例外。使い手の最深は数段なので 1
 
 ---
 
+## B-14. `paste` イベントの橋: `FileList` は配列ではなく `length` + `item(i)`（2026-12-13 実測）
+
+画像のコピーをペーストすると `clipboardData.files` に `File` が載るが、3 つ構造の罠がある。
+
+- `kotlinx-browser` は `ClipboardEvent` / `DataTransfer` / `FileList` を未宣言 → `PasteGlue.kt` で
+  **必要な口だけ言い直す**（`clipboardData` / `files` / `getData` / `length` / `item`）
+- `FileList` は **JS 配列ではない**（`JsArray` に cast しても要素が読めない）。安全な口は
+  `length` + `item(i)`（DOM の `input.files?.item(0)` と同じ実測済み形）
+- `DataTransfer` の中身は **`paste` イベントの最中しか有効でない**（イベント終了後に空になる・仕様）。
+  `pasteFiles` / `pasteText` は**同期で呼ぶ**こと。非同期に引き回す設計にしない
+
+背景（iOS 実測・2026-12-13）: `clipboard.read()` は `image/png` を含まないコピー（HEIC / JPEG 由来）から
+画像を引けない（WebKit の `Clipboard::getType()` が型名簿に無い型を拒否し、画像変換も `image/png` 分岐
+しか持たない）。**編集パイプラインのペースト（長押し → Paste）は HEIC でも通る**ので、`paste` イベントが
+唯一の逃げ道になる
+
+---
+
 ## 移設の記録（append-only）
 
 - **2026-11-26**: アプリ側 `doc/kb-kmp-webview.md` **§17（出力で踏んだ JS 口）の橋部分**
