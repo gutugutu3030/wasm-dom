@@ -145,7 +145,7 @@ val audit by tasks.registering(Exec::class) {
         if (executionResult.get().exitValue != 0) {
             throw GradleException(
                 "脆弱性が見つかりました（上の表を参照）。1 件ずつ**この土台の使い方で到達するか**を確認して、" +
-                    "依存を上げるか `osv-scanner.toml` に理由と期限（`ignoreUntil`）付きで除外を書く。" +
+                    "依存を上げるか `osv-scanner.toml` に理由と期限（`effectiveUntil`）付きで除外を書く。" +
                     "依存を上げたら `./gradlew build --write-locks` を忘れないでください。",
             )
         }

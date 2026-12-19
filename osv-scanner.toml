@@ -8,14 +8,16 @@
 # 除外は理由と期限を必須にする。期限を過ぎると再び報告されるので、
 # 除外リストが腐らずに「まだ生きている懸念」として残る。
 #
-# osv-scanner 2.7.1 は `ignoreUntil` を Deprecated（`effectiveUntil` へ移行）として warning を出す。
-# warning だけで監査は通るので、**キーの移行は osv-scanner を上げる日**にまとめてやる
+# 期限キーは `effectiveUntil`。osv-scanner 2.7.1 が `ignoreUntil` を Deprecated として warning を
+# 出すので 2026-12-20 に移行した（実測: 移行で warning は消え、除外はそのまま効く。
+# 意味は同じ ―― 期限を過ぎると除外が外れて再び報告される。逆の確認も済ませている:
+# 期限を過去にした仮設定では logback 3 件がきっちり再検出された）
 #
 # --- 脆弱性 ID での除外（1 件ずつ） ---
 # [[IgnoredVulns]]
 # id = "GHSA-xxxx-xxxx-xxxx"
 # reason = "理由を書く"
-# ignoreUntil = 2027-01-31T00:00:00Z
+# effectiveUntil = 2027-01-31T00:00:00Z
 #
 # --- パッケージ単位の除外（その包の全脆弱性） ---
 # [[PackageIgnorances]]
@@ -23,7 +25,7 @@
 # eco = "Maven"
 # name = "com.pinterest.ktlint:ktlint-cli"
 # reason = "理由を書く"
-# ignoreUntil = 2027-01-31T00:00:00Z
+# effectiveUntil = 2027-01-31T00:00:00Z
 
 # --- ビルドツール（整形）が引く logback-core ---
 # 最初に出た 3 件（2026-10-30）。
@@ -35,14 +37,14 @@
 [[IgnoredVulns]]
 id = "GHSA-jhq6-gfmj-v8fx"
 reason = "logback の socket server（HardenedObjectInputStream）経由のみ。本リポジトリは socket appender を起動しない。ビルド時の ktlint はローカル .kt のみ解析"
-ignoreUntil = 2027-01-31T00:00:00Z
+effectiveUntil = 2027-01-31T00:00:00Z
 
 [[IgnoredVulns]]
 id = "GHSA-p47f-322f-whfh"
 reason = "同上（untrusted data の deserialization）。直列化データを受け取る経路が本リポジトリに無い"
-ignoreUntil = 2027-01-31T00:00:00Z
+effectiveUntil = 2027-01-31T00:00:00Z
 
 [[IgnoredVulns]]
 id = "GHSA-qqpg-mvqg-649v"
 reason = "同上（クラスパス上のクラスをインスタンス化）。logback の受信チャネルを開設していないため到達不能"
-ignoreUntil = 2027-01-31T00:00:00Z
+effectiveUntil = 2027-01-31T00:00:00Z
