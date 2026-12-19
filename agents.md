@@ -79,9 +79,17 @@ Maven Local 配給のライブラリとして引く）。
 - `gradle.lockfile` は**このリポジトリだけのもの**（アプリは publish された成果物を引くので、
   アプリ側のロックには載らない）。STRICT なので「ロックが無い」も素通ししない
 - `audit` は `check` に絡げない（osv-scanner はネットワーク必須なので、絡げるとオフラインの
-  `build` が止まる）。CI が明示的に 1 本走る。除外は `osv-scanner.toml` に**理由 + 期限**で書く。
+  `build` が止まる）。CI が明示的に 1 本走る。除外は `osv-scanner.toml` に**理由 + 期限**で書く
+  （期限キーは `effectiveUntil`。`ignoreUntil` は osv-scanner 2.7.1 で deprecated・warning が出る）。
   入っている 3 件は logback の socket server 経由のみ（ktlint が引く）で、**このリポジトリの使い方で
   到達しない**から除外。読む側の監査は読む側の `osv-scanner.toml` が持つ（**ここは写さない**）
+- **ktlint が引く logback は force で上げられない（実測 2026-12-20）。** spotless は ktlint を**実行時に
+  独自解決**するので `configurations.configureEach { resolutionStrategy.force(…) }` は実 runtime に届かない
+  （logback を存在しない `9.9.9` に force しても `spotlessKotlin` は logback 1.3.16 を解決して緑だった。
+  `--debug` の解決実体で確認）。`buildTooling` ミラーだけを force すると**監査だけ緑で実体は 1.3.16 のまま**
+  ―― それは監査を嘘にするのでやらない。fix は logback 1.5.25+ のみで 1.3 系は 1.3.16 が最終、
+  ktlint-cli は 1.8.0（2025-12-15）が最新なので**上げる先が無い → 除外で回すのが正解**。
+  ktlint master は logback-classic 1.6.8 へ移行済みなので、**次の ktlint リリースで上げて除外 3 件を消す**
 - osv-scanner は `.gitignore` に従う。**`.gitignore` の `build` を消すと `build/js/yarn.lock`
   （Kotlin/JS が置く karma / webpack 系）まで洗って無関係な赤が出る**
 - ローカルに osv-scanner が無いと `audit` は日本語の案内で落ちる（macOS は `brew install osv-scanner`。
