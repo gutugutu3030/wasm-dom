@@ -1,5 +1,13 @@
 # wasm-dom
 
+> **🛑 退役宣言（2026-12-29）** — 後継は **[Konpetolin](https://github.com/konpeto-people/Konpetolin)**
+> （package `app.konpetolin.*`・kotlin 2.4.21）。読む側は全員離脱済み:
+> Konpainter / Konpetomoide は P6 で移行、konpetools（プレゼン）は P8-③ で移行し
+> **実機確認 OK（2026-12-29）**。最終ブランチ `feature/present-bridge-apis` の橋 9 文件は
+> konpetolin-dom へ**バイト一致で吸収済み**（突合記録: konpetolin `doc/kb-present-bridge-parity.md`）。
+> **新しい依存はここに張らないこと**（mavenLocal / GitHub Packages からの配給も打ち止め）。
+> 本 repo はこの宣言をもって archive（読み取り専用）となる。以下は歴史ドキュメントとして残す。
+
 Kotlin/Wasm で**実 DOM とブラウザ API を触るための土台**。デジタルアルバムアプリ
 [Konpetomoide](https://github.com/gutugutu3030/Konpetomoide) の `:wasm-dom` モジュールを、2026-11-26 に
 単体リポジトリへ出し、**アプリには Maven Local 配給のライブラリ**として引いてもらう。
