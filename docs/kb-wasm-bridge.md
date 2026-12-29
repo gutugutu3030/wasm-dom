@@ -161,6 +161,34 @@ Solid も circular dependency は例外。使い手の最深は数段なので 1
 
 ---
 
+## B-15. JS クラスは `new` できない ―― `Reflect.construct` が唯一の口（2026-12-29・コンパイル実測）
+
+B-7 の「コンストラクタを呼ぶ手が無い」への答え。**グローバルからクラス実体を引いて
+`Reflect.construct(ctor, args)` を呼ぶ**（`JsValueGlue.jsConstruct`）。
+
+- `js()` / `@JsFun` が無い Kotlin 2.4.21 wasm-js では external クラスのコンストラクタを直接呼べない。
+  kotlinx-browser が**宣言済みでも同じ**（`EventSource` は external クラス宣言で `new` の口が無い）。
+  `EventSource` / `RTCPeerConnection` / `SpeechRecognition` は全部この手で作る
+- クラス実体は `window.unsafeCast<…>().EventSource` 形の `JsAny?` 読み（`PointerEvent` と同じ実在確認）。
+  **JS クラス名は小文字化できない**（別物を見て常に `null`）
+- kotlinx-browser 宣言済みの `getUserMedia` も、constraints 皿（`MediaStreamConstraints`）が
+  wasm 側から作れない形なので**言い直し側に寄せる**（`MediaGlue`）。宣言がある＝使える、ではない
+- **ブラウザ実測は呼び出し側待ち**（この repo は画面を持たない）。`Reflect` の実在は現代ブラウザで問題ない
+
+## B-16. `String` は `JsAny` 皿に載らない ―― 言い直し側に型付き `push` を置く（2026-12-29）
+
+`Reflect.construct` の args 配列に URL を入れようとして踏んだ（B-1 の続編）。
+
+- `newJsArray()` の `JsArray<JsAny?>` への push は `pushJs(item: JsAny?)` で、**`String` は渡せない**
+  （`String` は `JsAny` のサブタイプではない）
+- **external 宣言の引数には `String` が書ける**ので、`fun push(item: String)` の言い直し
+  （`JsStringPushableArray` / `jsArgsOf`）で文字列だけ通す
+- 同款の穴: SDP など**改行と引用符だらけの文字列を JSON 文字列に埋め込むと壊れる** ―― 皿は
+  `JSON.parse("{}")` に**プロパティ代入で**載せる（`RtcGlue.DescriptionPlate`）。鍵の値を JSON に
+  埋めない `IdbGlue.newPhotoRow` の教訓と同じ
+
+---
+
 ## 移設の記録（append-only）
 
 - **2026-11-26**: アプリ側 `doc/kb-kmp-webview.md` **§17（出力で踏んだ JS 口）の橋部分**

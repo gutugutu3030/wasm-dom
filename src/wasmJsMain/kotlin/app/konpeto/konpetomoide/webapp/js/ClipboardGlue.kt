@@ -1,6 +1,8 @@
 package app.konpeto.konpetomoide.webapp.js
 
+import kotlinx.browser.document
 import kotlinx.browser.window
+import org.w3c.dom.HTMLTextAreaElement
 import org.w3c.files.Blob
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
@@ -189,4 +191,36 @@ suspend fun clipboardText(
             }
         }
     }
+
+/*
+ * ---------------------------------------------------------------------------
+ * `execCommand('copy')` フォールバック（非 secure context 用・上の近代的経路とは別口）
+ * ---------------------------------------------------------------------------
+ */
+
+/**
+     * textarea を経由して `document.execCommand('copy')` でコピーする（**非 secure context の逃げ道**）。
+     *
+     * `navigator.clipboard` は secure context にしか生えない（`JsGlue.isSecureContext` で切れる）。
+     * LAN `http://…` の実測画面から text を残す唯一の同期経路がこれ。**近代的経路
+     * （`navigator.clipboard.writeText` 等）とは別口**で、押された直後のユーザー操作の中でだけ呼ぶこと
+     * （`execCommand` はユーザー操作の外だとブラウザに弾かれる）。
+     * テキストのみのフォールバック（ファイルには対応しない）
+     *
+     * @param text コピーする文字列
+     * @return コピーできたか。**`execCommand` が `false` を返した・途中で落ちたは `false`**
+     */
+    fun copyFallback(text: String): Boolean =
+        runCatching {
+            val area = document.createElement("textarea").unsafeCast<HTMLTextAreaElement>()
+            area.value = text
+            // 画面を揺らさない（フォーカスの飛び先に見えると「押したのに何も起きない」に見える）
+            area.style.position = "fixed"
+            area.style.opacity = "0"
+            document.body?.appendChild(area)
+            area.select()
+            val copied = document.execCommand("copy")
+            area.parentNode?.removeChild(area)
+            copied
+        }.getOrDefault(false)
 }

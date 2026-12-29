@@ -1,5 +1,6 @@
 package app.konpeto.konpetomoide.webapp.js
 
+import kotlinx.browser.window
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
@@ -17,6 +18,8 @@ import kotlin.js.JsArray
  * 2. **失敗の中身を見る待ち**（[awaitJs] は失敗を `null` に丸めるので、**キャンセルと失敗を分ける**
  *    場所では使えない・`docs/kb-wasm-bridge.md` §B-2）
  * 3. **`DOMException.name` を引く**（wasm 側は `DOMException` を型として受けられない）
+ * 4. **JS クラスを new する**（`js()` / `@JsFun` が無いので `Reflect.construct` が唯一の口・
+ *    [jsConstruct]。`EventSource` / `RTCPeerConnection` / `SpeechRecognition` がこの待ち）
  */
 
 /** `Error` / `DOMException` を**名前だけ**で引く口（型として受けられないので言い直す）。 */
@@ -108,4 +111,75 @@ fun newJsArray(): JsArray<JsAny?>? =
  */
 fun JsArray<JsAny?>.pushJs(item: JsAny?) {
     runCatching { unsafeCast<JsPushableArray>().push(item) }
+}
+
+/**
+ * JS 配列を**文字列を push できる**口。
+ *
+ * `pushJs` の `item: JsAny?` には `String` を渡せない（`String` は `JsAny` のサブタイプではない・
+ * §B-1）。external 宣言の**引数として `String` は書ける**ので、言い直し側で型を付ける
+ */
+external interface JsStringPushableArray : JsAny {
+    /**
+     * 文字列を 1 個足す。
+     *
+     * @param item 足す文字列
+     */
+    fun push(item: String)
+}
+
+/** `window.Reflect`（`kotlinx-browser` は未宣言）。 */
+external interface ReflectGlobal : JsAny {
+    /** **JS 側のグローバル名そのまま**なので小文字化できない（`JsGlue.kt` の `PointerEvent` と同じ注）。 */
+    @Suppress("ktlint:standard:property-naming")
+    val Reflect: JsAny?
+}
+
+/** `Reflect`（`construct` だけ）。 */
+external interface ReflectBridge : JsAny {
+    /**
+     * `new target(...args)` と同じ呼び出しをする。
+     *
+     * @param target コンストラクタ（JS クラスそのもの）
+     * @param args 引数の並び（JS 配列）
+     * @return 作った実体。コンストラクタが落ちれば例外（[jsConstruct] の `runCatching` が `null` に倒す）
+     */
+    fun construct(
+        target: JsAny,
+        args: JsAny?,
+    ): JsAny?
+}
+
+/**
+ * 文字列だけの引数配列を作る（`new EventSource(url)` の `url` を渡す口）。
+ *
+ * @param values 渡す文字列
+ * @return JS 配列。`JSON.parse` が使えない環境は `null`
+ */
+fun jsArgsOf(vararg values: String): JsArray<JsAny?>? {
+    val args = newJsArray() ?: return null
+    for (value in values) {
+        runCatching { args.unsafeCast<JsStringPushableArray>().push(value) }
+    }
+    return args
+}
+
+/**
+ * JS クラスを new する（**`Reflect.construct` が唯一の口**・§B-7 の「new が呼べない」への答え）。
+ *
+ * `js()` / `@JsFun` が無い Kotlin 2.4.21 wasm-js では external クラスのコンストラクタを直接呼べない
+ * （`docs/kb-wasm-bridge.md` §B-7）。グローバルからクラス実体を取り出して `Reflect.construct` に
+ * 渡す。**JS の `new` と同じ**なので、引数checks失敗は Promise ではなく例外で飛ぶ（ここで `null` に倒す）
+ *
+ * @param ctor コンストラクタ（グローバルから取ったクラス実体。`null` は非対応ブラウザ）
+ * @param args 引数の並び（[jsArgsOf] / [newJsArray] で作る。無しは `null` で通じる）
+ * @return 作った実体。**非対応・引数不正・例外は `null`**
+ */
+fun jsConstruct(
+    ctor: JsAny?,
+    args: JsArray<JsAny?>?,
+): JsAny? {
+    if (ctor == null) return null
+    val reflect = runCatching { window.unsafeCast<ReflectGlobal>().Reflect }.getOrNull() ?: return null
+    return runCatching { reflect.unsafeCast<ReflectBridge>().construct(ctor, args) }.getOrNull()
 }
